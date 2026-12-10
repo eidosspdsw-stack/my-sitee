@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>С Новым 2027 годом!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { height: 100%; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: clamp(14px, 4vw, 40px);
+    font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #e9f1ff;
+    overflow-x: hidden;
+    position: relative;
+    background:
+      radial-gradient(1100px 700px at 50% -15%, #243069 0%, transparent 62%),
+      radial-gradient(900px 700px at 85% 115%, #4b1d5e 0%, transparent 62%),
+      linear-gradient(180deg, #060a1a, #0c1230 55%, #060916);
+  }
+  body::before {
+    content: "2027";
+    position: fixed;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    font-family: "Unbounded", sans-serif;
+    font-weight: 800;
+    font-size: min(44vw, 520px);
+    line-height: 1;
+    letter-spacing: -.04em;
+    color: #fff;
+    opacity: .035;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+  }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #snow { z-index: 1; }
+  #fw   { z-index: 2; }
+
+  /* ---------- гирлянда ---------- */
+  .garland {
+    position: fixed; inset: 0 0 auto 0; height: 70px;
+    display: flex; justify-content: space-around; align-items: flex-start;
+    z-index: 4; pointer-events: none;
+  }
+  .garland::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent);
+  }
+  .bulb {
+    position: relative;
+    width: 14px; height: 14px; border-radius: 50%;
+    margin-top: 22px;
+    background: var(--c);
+    box-shadow: 0 0 10px var(--c), 0 0 26px var(--c);
+    animation: twinkle 2.6s ease-in-out infinite;
+  }
+  .bulb::before {
+    content: ""; position: absolute; bottom: 100%; left: 50%;
+    width: 2px; height: 22px; transform: translateX(-50%);
+    background: rgba(255,255,255,.22);
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: .45; transform: scale(.9); }
+    50%      { opacity: 1;   transform: scale(1.08); }
+  }
+
+  /* ---------- карточка ---------- */
+  .card {
+    position: relative; z-index: 3;
+    width: min(720px, 100%);
+    text-align: center;
+    padding: clamp(24px, 4.5vw, 48px);
+    border-radius: 28px;
+    background: linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+    border: 1px solid rgba(255,255,255,.14);
+    box-shadow: 0 30px 80px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.18);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .eyebrow {
+    margin: 0 0 14px;
+    font-size: 12px; font-weight: 600;
+    letter-spacing: .2em; text-transform: uppercase;
+    color: #9fb3d9;
+  }
+  .countdown {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: clamp(6px, 1.6vw, 12px);
+    margin: 0 0 clamp(20px, 3vw, 30px);
+  }
+  .unit {
+    padding: 12px 4px;
+    border-radius: 16px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.08);
+  }
+  .num {
+    font-family: "Unbounded", sans-serif;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(22px, 5.6vw, 38px);
+    line-height: 1.1;
+    background: linear-gradient(180deg, #ffffff, #ffd479);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+  }
+  .lbl {
+    margin-top: 6px;
+    font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
+    color: #9fb3d9;
+  }
+  h1 {
+    margin: 0 0 12px;
+    font-family: "Unbounded", sans-serif;
+    font-weight: 800;
+    font-size: clamp(26px, 6.2vw, 48px);
+    line-height: 1.12;
+    letter-spacing: -.02em;
+  }
+  h1 span {
+    background: linear-gradient(100deg, #ffe9a8, #ffc94d 40%, #ff9d5c);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 24px rgba(255,190,90,.35));
+  }
+  .sub {
+    margin: 0 auto clamp(20px, 3vw, 28px);
+    max-width: 46ch;
+    font-size: clamp(14px, 1.6vw, 16px);
+    line-height: 1.6;
+    color: #c3d2ee;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .btn {
+    font: inherit; font-weight: 600; font-size: 15px;
+    padding: 13px 22px; border-radius: 999px;
+    cursor: pointer; border: 1px solid transparent;
+    transition: transform .18s, box-shadow .18s, background .18s;
+  }
+  .btn:active { transform: translateY(1px) scale(.99); }
+  .btn:focus-visible { outline: 2px solid #9fd0ff; outline-offset: 3px; }
+  .btn.primary {
+    color: #1a1030;
+    background: linear-gradient(135deg, #ffe9a8, #ffc94d 45%, #ff9d5c);
+    box-shadow: 0 12px 30px rgba(255,180,80,.35), inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  .btn.primary:hover { box-shadow: 0 16px 42px rgba(255,180,80,.5); }
+  .btn.ghost {
+    color: #dfe9ff;
+    background: rgba(255,255,255,.07);
+    border-color: rgba(255,255,255,.18);
+  }
+  .btn.ghost:hover { background: rgba(255,255,255,.13); }
+  .wish {
+    margin: clamp(18px, 3vw, 26px) 0 0;
+    min-height: 3.4em;
+    font-size: clamp(14px, 1.7vw, 16px);
+    line-height: 1.6;
+    color: #ffe6b8;
+    opacity: 1;
+    transition: opacity .3s ease;
+  }
+
+  @media (max-width: 420px) {
+    .card { border-radius: 22px; }
+    .btn { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bulb { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <canvas id="fw" aria-hidden="true"></canvas>
+  <div class="garland" aria-hidden="true"></div>
+
+  <main class="card">
+    <p class="eyebrow" id="eyebrow">До Нового года осталось</p>
+
+    <div class="countdown" role="timer" aria-live="off">
+      <div class="unit"><div class="num" id="d">00</div><div class="lbl">дней</div></div>
+      <div class="unit"><div class="num" id="h">00</div><div class="lbl">часов</div></div>
+      <div class="unit"><div class="num" id="m">00</div><div class="lbl">минут</div></div>
+      <div class="unit"><div class="num" id="s">00</div><div class="lbl">секунд</div></div>
+    </div>
+
+    <h1>С Новым <span>2027</span> годом!</h1>
+    <p class="sub">Пусть новый год будет тёплым, светлым и щедрым на хорошие новости.</p>
+
+    <div class="actions">
+      <button class="btn primary" id="wishBtn">✨ Загадать желание</button>
+      <button class="btn ghost" id="snowBtn" aria-pressed="true">❄️ Снег вкл</button>
+    </div>
+
+    <p class="wish" id="wishText">Нажмите «Загадать желание» — и салют взлетит в вашу честь.</p>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------------- гирлянда ---------------- */
+  var COLORS = ["#ff5d73", "#ffd479", "#7cf0c4", "#7cc4ff", "#c88cff"];
+  var garland = document.querySelector(".garland");
+  var bulbCount = Math.min(18, Math.max(8, Math.round(window.innerWidth / 90)));
+  for (var i = 0; i < bulbCount; i++) {
+    var b = document.createElement("span");
+    b.className = "bulb";
+    b.style.setProperty("--c", COLORS[i % COLORS.length]);
+    b.style.animationDelay = (i * 0.19).toFixed(2) + "s";
+    garland.appendChild(b);
+  }
+
+  /* ---------------- обратный отсчёт ---------------- */
+  var target = new Date(2027, 0, 1, 0, 0, 0);
+  var el = {
+    d: document.getElementById("d"),
+    h: document.getElementById("h"),
+    m: document.getElementById("m"),
+    s: document.getElementById("s")
+  };
+  var eyebrow = document.getElementById("eyebrow");
+  var pad = function (n) { return String(n).padStart(2, "0"); };
+
+  function tick() {
+    var diff = target.getTime() - Date.now();
+    if (diff <= 0) {
+      el.d.textContent = el.h.textContent = el.m.textContent = el.s.textContent = "00";
+      eyebrow.textContent = "Новый год наступил — ура!";
+      return false;
+    }
+    var total = Math.floor(diff / 1000);
+    el.d.textContent = pad(Math.floor(total / 86400));
+    el.h.textContent = pad(Math.floor((total % 86400) / 3600));
+    el.m.textContent = pad(Math.floor((total % 3600) / 60));
+    el.s.textContent = pad(total % 60);
+    return true;
+  }
+  if (tick()) {
+    var timerId = setInterval(function () { if (!tick()) clearInterval(timerId); }, 1000);
+  }
+
+  /* ---------------- снег ---------------- */
+  var snowCanvas = document.getElementById("snow");
+  var sctx = snowCanvas.getContext("2d");
+  var W = 0, H = 0, flakes = [], snowOn = true;
+
+  function makeFlake(initial) {
+    var r = Math.random() * 2.4 + 0.8;
+    return {
+      x: Math.random() * W,
+      y: initial ? Math.random() * H : -12,
+      r: r,
+      vy: 0.35 + r * 0.45 + Math.random() * 0.5,
+      vx: (Math.random() - 0.5) * 0.35,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.008 + Math.random() * 0.018,
+      alpha: 0.35 + Math.random() * 0.65
+    };
+  }
+
+  function resizeSnow() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    snowCanvas.width = W * dpr;
+    snowCanvas.height = H * dpr;
+    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var count = Math.round(Math.min(240, (W * H) / 11000));
+    flakes = [];
+    for (var i = 0; i < count; i++) flakes.push(makeFlake(true));
+  }
+
+  function drawSnow() {
+    sctx.clearRect(0, 0, W, H);
+    if (snowOn) {
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.phase += f.speed;
+        f.x += f.vx + Math.sin(f.phase) * 0.55;
+        f.y += f.vy;
+        if (f.y - f.r > H + 10 || f.x < -30 || f.x > W + 30) {
+          f = makeFlake(false);
+          f.x = Math.random() * W;
+          flakes[i] = f;
+        }
+        sctx.beginPath();
+        sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        sctx.fillStyle = "rgba(255,255,255," + f.alpha + ")";
+        sctx.fill();
+      }
+    }
+    requestAnimationFrame(drawSnow);
+  }
+
+  /* ---------------- салют ---------------- */
+  var fwCanvas = document.getElementById("fw");
+  var fctx = fwCanvas.getContext("2d");
+  var parts = [], fwW = 0, fwH = 0;
+
+  function resizeFw() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    fwW = window.innerWidth;
+    fwH = window.innerHeight;
+    fwCanvas.width = fwW * dpr;
+    fwCanvas.height = fwH * dpr;
+    fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function burst(x, y) {
+    if (reduceMotion) return;
+    var hue = Math.random() * 360;
+    var n = 70 + Math.random() * 50;
+    var power = 2.2 + Math.random() * 3.2;
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var sp = Math.random() * power + 0.6;
+      parts.push({
+        x: x, y: y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        life: 1,
+        hue: hue + (Math.random() * 50 - 25)
+      });
+    }
+    if (parts.length > 4000) parts.splice(0, parts.length - 4000);
+  }
+
+  function drawFw() {
+    fctx.globalCompositeOperation = "destination-out";
+    fctx.fillStyle = "rgba(0,0,0,0.16)";
+    fctx.fillRect(0, 0, fwW, fwH);
+    fctx.globalCompositeOperation = "lighter";
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var p = parts[i];
+      p.vx *= 0.985;
+      p.vy = p.vy * 0.985 + 0.035;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= 0.012;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      fctx.beginPath();
+      fctx.fillStyle = "hsla(" + p.hue + ",100%," + (55 + p.life * 25) + "%," + p.life + ")";
+      fctx.arc(p.x, p.y, 1.7, 0, Math.PI * 2);
+      fctx.fill();
+    }
+    requestAnimationFrame(drawFw);
+  }
+
+  /* ---------------- предсказания ---------------- */
+  var WISHES = [
+    "Пусть в 2027-м будет больше поводов смеяться, чем вздыхать.",
+    "Чтобы желания сбывались быстрее, чем вы успевали их загадывать.",
+    "Пусть близкие будут рядом, а планы — осуществимыми.",
+    "Тёплых встреч, лёгких дорог и неожиданно приятных новостей.",
+    "Пусть всё, что загадано в эту минуту, найдёт дорогу к вам.",
+    "Мира, уюта и людей, рядом с которыми легко быть собой.",
+    "Пусть год принесёт хотя бы одну историю, которую захочется пересказывать.",
+    "Здоровья, ясности и немного волшебства на каждый день."
+  ];
+  var wishText = document.getElementById("wishText");
+  var lastWish = -1;
+
+  function showWish() {
+    var idx;
+    do { idx = Math.floor(Math.random() * WISHES.length); }
+    while (idx === lastWish && WISHES.length > 1);
+    lastWish = idx;
+    wishText.style.opacity = 0;
+    setTimeout(function () {
+      wishText.textContent = WISHES[idx];
+      wishText.style.opacity = 1;
+    }, 160);
+  }
+
+  /* ---------------- кнопки и клики ---------------- */
+  document.getElementById("wishBtn").addEventListener("click", function () {
+    showWish();
+    var cx = window.innerWidth / 2;
+    var cy = window.innerHeight * 0.38;
+    burst(cx, cy);
+    setTimeout(function () { burst(cx - window.innerWidth * 0.22, cy + 60); }, 220);
+    setTimeout(function () { burst(cx + window.innerWidth * 0.24, cy + 30); }, 430);
+  });
+
+  var snowBtn = document.getElementById("snowBtn");
+  snowBtn.addEventListener("click", function () {
+    snowOn = !snowOn;
+    snowBtn.textContent = snowOn ? "❄️ Снег вкл" : "❄️ Снег выкл";
+    snowBtn.setAttribute("aria-pressed", String(snowOn));
+  });
+
+  document.addEventListener("pointerdown", function (e) {
+    if (e.target.closest("button")) return;
+    burst(e.clientX, e.clientY);
+  });
+
+  /* ---------------- запуск ---------------- */
+  function resizeAll() { resizeSnow(); resizeFw(); }
+  window.addEventListener("resize", resizeAll);
+  resizeAll();
+  drawSnow();
+  drawFw();
+
+  if (!reduceMotion) {
+    setTimeout(function () { burst(window.innerWidth * 0.30, window.innerHeight * 0.30); }, 700);
+    setTimeout(function () { burst(window.innerWidth * 0.70, window.innerHeight * 0.26); }, 1200);
+  }
+})();
+</script>
+</body>
+</html>
