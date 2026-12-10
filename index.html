@@ -1,420 +1,602 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>С Новым 2027 годом!</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><text y=%2250%22 font-size=%2252%22>2027</text></svg>">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f8fc">
+<title>Ладно — мессенджер</title>
 <style>
-  *, *::before, *::after { box-sizing: border-box; }
-  html { height: 100%; }
+  :root {
+    color-scheme: light;
+    --ink: #202335;
+    --muted: #9296a8;
+    --line: #eceef4;
+    --purple: #7658e8;
+    --purple-light: #f0edff;
+    --green: #39bd91;
+  }
+  * { box-sizing: border-box; }
   body {
     margin: 0;
-    min-height: 100dvh;
+    min-width: 320px;
+    min-height: 100vh;
     display: grid;
     place-items: center;
-    padding: clamp(14px, 4vw, 40px);
-    font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    color: #e9f1ff;
-    overflow-x: hidden;
-    position: relative;
-    background:
-      radial-gradient(1100px 700px at 50% -15%, #243069 0%, transparent 62%),
-      radial-gradient(900px 700px at 85% 115%, #4b1d5e 0%, transparent 62%),
-      linear-gradient(180deg, #060a1a, #0c1230 55%, #060916);
+    padding: 28px;
+    background: #f5f6fa;
+    color: var(--ink);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
-  body::before {
-    content: "2027";
-    position: fixed;
-    left: 50%; top: 50%;
-    transform: translate(-50%, -50%);
-    font-family: "Unbounded", sans-serif;
-    font-weight: 800;
-    font-size: min(44vw, 520px);
-    line-height: 1;
-    letter-spacing: -.04em;
+  button, input { font: inherit; }
+  button { color: inherit; }
+  .app {
+    display: grid;
+    grid-template-columns: 76px 320px minmax(350px, 1fr) 250px;
+    width: min(1440px, 100%);
+    height: min(900px, calc(100vh - 56px));
+    min-height: 600px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e9eaf0;
+    border-radius: 22px;
+    box-shadow: 0 24px 80px #33365312;
+  }
+  .rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 13px;
+    padding: 22px 0;
+    border-right: 1px solid var(--line);
+    background: #fcfcfe;
+  }
+  .brand {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    margin-bottom: 25px;
+    border-radius: 15px;
     color: #fff;
-    opacity: .035;
-    pointer-events: none;
-    user-select: none;
-    z-index: 0;
+    background: linear-gradient(145deg, #9276ff, #6547d7);
+    font-size: 23px;
+    font-weight: 800;
+    box-shadow: 0 6px 15px #7658e833;
   }
-  canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  #snow { z-index: 1; }
-  #fw   { z-index: 2; }
-
-  /* ---------- гирлянда ---------- */
-  .garland {
-    position: fixed; inset: 0 0 auto 0; height: 70px;
-    display: flex; justify-content: space-around; align-items: flex-start;
-    z-index: 4; pointer-events: none;
-  }
-  .garland::before {
-    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent);
-  }
-  .bulb {
+  .rail-button {
     position: relative;
-    width: 14px; height: 14px; border-radius: 50%;
-    margin-top: 22px;
-    background: var(--c);
-    box-shadow: 0 0 10px var(--c), 0 0 26px var(--c);
-    animation: twinkle 2.6s ease-in-out infinite;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 14px;
+    color: #9a9daf;
+    background: transparent;
+    cursor: pointer;
+    transition: .18s ease;
   }
-  .bulb::before {
-    content: ""; position: absolute; bottom: 100%; left: 50%;
-    width: 2px; height: 22px; transform: translateX(-50%);
-    background: rgba(255,255,255,.22);
-  }
-  @keyframes twinkle {
-    0%, 100% { opacity: .45; transform: scale(.9); }
-    50%      { opacity: 1;   transform: scale(1.08); }
-  }
-
-  /* ---------- карточка ---------- */
-  .card {
-    position: relative; z-index: 3;
-    width: min(720px, 100%);
-    text-align: center;
-    padding: clamp(24px, 4.5vw, 48px);
-    border-radius: 28px;
-    background: linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
-    border: 1px solid rgba(255,255,255,.14);
-    box-shadow: 0 30px 80px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.18);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-  }
-  .eyebrow {
-    margin: 0 0 14px;
-    font-size: 12px; font-weight: 600;
-    letter-spacing: .2em; text-transform: uppercase;
-    color: #9fb3d9;
-  }
-  .countdown {
-    display: grid; grid-template-columns: repeat(4, 1fr);
-    gap: clamp(6px, 1.6vw, 12px);
-    margin: 0 0 clamp(20px, 3vw, 30px);
-  }
-  .unit {
-    padding: 12px 4px;
+  .rail-button:hover, .rail-button.active { color: var(--purple); background: var(--purple-light); }
+  .rail-button svg, .icon-button svg { width: 20px; height: 20px; }
+  .rail-spacer { flex: 1; }
+  .avatar {
+    position: relative;
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    overflow: hidden;
     border-radius: 16px;
-    background: rgba(255,255,255,.06);
-    border: 1px solid rgba(255,255,255,.08);
+    color: #fff;
+    background: var(--avatar, #9e8af4);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -.03em;
   }
-  .num {
-    font-family: "Unbounded", sans-serif;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    font-size: clamp(22px, 5.6vw, 38px);
-    line-height: 1.1;
-    background: linear-gradient(180deg, #ffffff, #ffd479);
-    -webkit-background-clip: text; background-clip: text;
-    color: transparent;
+  .avatar.small { width: 48px; height: 48px; border-radius: 17px; }
+  .avatar.large { width: 78px; height: 78px; border-radius: 26px; font-size: 23px; }
+  .avatar.me { background: linear-gradient(145deg, #66c7b5, #4588a8); }
+  .online-dot {
+    position: absolute;
+    right: 1px;
+    bottom: 1px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--green);
   }
-  .lbl {
-    margin-top: 6px;
-    font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
-    color: #9fb3d9;
+  .chats-panel { display: flex; flex-direction: column; min-width: 0; border-right: 1px solid var(--line); }
+  .panel-header { padding: 28px 22px 16px; }
+  .heading-row, .conversation-top, .profile-title, .message-heading, .compose, .chat-row, .chat-meta, .person-top {
+    display: flex;
+    align-items: center;
   }
-  h1 {
-    margin: 0 0 12px;
-    font-family: "Unbounded", sans-serif;
-    font-weight: 800;
-    font-size: clamp(26px, 6.2vw, 48px);
-    line-height: 1.12;
-    letter-spacing: -.02em;
+  .heading-row, .conversation-top, .profile-title, .chat-meta, .person-top { justify-content: space-between; }
+  h1, h2, h3, p { margin: 0; }
+  .heading-row h1 { font-size: 23px; letter-spacing: -.045em; }
+  .icon-button {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 13px;
+    color: #73778c;
+    background: transparent;
+    cursor: pointer;
   }
-  h1 span {
-    background: linear-gradient(100deg, #ffe9a8, #ffc94d 40%, #ff9d5c);
-    -webkit-background-clip: text; background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 0 24px rgba(255,190,90,.35));
+  .icon-button:hover { color: var(--purple); background: #f4f2ff; }
+  .new-chat { color: #fff; background: var(--purple); }
+  .new-chat:hover { color: #fff; background: #6547d7; }
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 42px;
+    margin-top: 21px;
+    padding: 0 12px;
+    border: 1px solid #eff0f5;
+    border-radius: 13px;
+    color: #a0a3b2;
+    background: #f8f8fb;
   }
-  .sub {
-    margin: 0 auto clamp(20px, 3vw, 28px);
-    max-width: 46ch;
-    font-size: clamp(14px, 1.6vw, 16px);
-    line-height: 1.6;
-    color: #c3d2ee;
+  .search-box svg { width: 17px; height: 17px; flex: 0 0 auto; }
+  .search-box input { width: 100%; padding: 0; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 13px; }
+  .search-box input::placeholder { color: #a0a3b2; }
+  .filters { display: flex; gap: 7px; padding: 2px 22px 15px; }
+  .filter {
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 9px;
+    color: #888b9c;
+    background: transparent;
+    font-size: 12px;
+    cursor: pointer;
   }
-  .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-  .btn {
-    font: inherit; font-weight: 600; font-size: 15px;
-    padding: 13px 22px; border-radius: 999px;
-    cursor: pointer; border: 1px solid transparent;
-    transition: transform .18s, box-shadow .18s, background .18s;
+  .filter.active { color: var(--purple); background: var(--purple-light); font-weight: 650; }
+  .chat-list { flex: 1; overflow-y: auto; padding: 0 10px 16px; }
+  .chat-row {
+    width: 100%;
+    gap: 12px;
+    padding: 12px;
+    border: 0;
+    border-radius: 15px;
+    text-align: left;
+    background: transparent;
+    cursor: pointer;
   }
-  .btn:active { transform: translateY(1px) scale(.99); }
-  .btn:focus-visible { outline: 2px solid #9fd0ff; outline-offset: 3px; }
-  .btn.primary {
-    color: #1a1030;
-    background: linear-gradient(135deg, #ffe9a8, #ffc94d 45%, #ff9d5c);
-    box-shadow: 0 12px 30px rgba(255,180,80,.35), inset 0 1px 0 rgba(255,255,255,.55);
+  .chat-row:hover { background: #f8f8fb; }
+  .chat-row.selected { background: #f3f1ff; }
+  .chat-copy { min-width: 0; flex: 1; }
+  .chat-meta { gap: 8px; margin-bottom: 5px; }
+  .chat-name { overflow: hidden; font-size: 13px; font-weight: 680; text-overflow: ellipsis; white-space: nowrap; }
+  .chat-time { flex: 0 0 auto; color: #a2a5b4; font-size: 10px; }
+  .chat-preview { overflow: hidden; color: #9699a9; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+  .unread { display: grid; flex: 0 0 auto; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 7px; color: #fff; background: var(--purple); font-size: 10px; font-weight: 700; }
+  .empty-list { padding: 25px 12px; color: var(--muted); text-align: center; font-size: 13px; }
+  .conversation { display: flex; flex-direction: column; min-width: 0; background: #fff; }
+  .conversation-top {
+    min-height: 86px;
+    padding: 16px 25px;
+    border-bottom: 1px solid var(--line);
   }
-  .btn.primary:hover { box-shadow: 0 16px 42px rgba(255,180,80,.5); }
-  .btn.ghost {
-    color: #dfe9ff;
-    background: rgba(255,255,255,.07);
-    border-color: rgba(255,255,255,.18);
+  .person-top { justify-content: flex-start; gap: 12px; min-width: 0; }
+  .person-info { min-width: 0; }
+  .person-info h2 { overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+  .person-info p { margin-top: 5px; color: var(--green); font-size: 11px; }
+  .header-actions { display: flex; gap: 5px; }
+  .message-area {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+    padding: 26px clamp(18px, 4vw, 58px);
+    background:
+      radial-gradient(ellipse at 50% 0%, #faf9ff 0%, transparent 58%),
+      #fff;
   }
-  .btn.ghost:hover { background: rgba(255,255,255,.13); }
-  .wish {
-    margin: clamp(18px, 3vw, 26px) 0 0;
-    min-height: 3.4em;
-    font-size: clamp(14px, 1.7vw, 16px);
-    line-height: 1.6;
-    color: #ffe6b8;
-    opacity: 1;
-    transition: opacity .3s ease;
+  .day-divider { display: flex; align-items: center; gap: 12px; margin: 0 auto 5px; color: #a1a3b1; font-size: 10px; }
+  .day-divider::before, .day-divider::after { width: 38px; height: 1px; background: #eceef4; content: ""; }
+  .message { display: flex; flex-direction: column; align-items: flex-start; max-width: min(78%, 410px); }
+  .message.mine { align-self: flex-end; align-items: flex-end; }
+  .bubble { padding: 12px 15px; border-radius: 17px 17px 17px 5px; color: #484b5d; background: #f3f4f8; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+  .message.mine .bubble { border-radius: 17px 17px 5px 17px; color: #fff; background: linear-gradient(135deg, #866cf0, #7052df); }
+  .message-time { margin: 5px 4px 0; color: #b0b2bd; font-size: 9px; }
+  .typing { display: flex; gap: 4px; align-items: center; width: fit-content; padding: 13px 15px; border-radius: 15px; background: #f3f4f8; }
+  .typing span { width: 5px; height: 5px; border-radius: 50%; background: #aaa5c5; animation: pulse 1s infinite alternate; }
+  .typing span:nth-child(2) { animation-delay: .2s; }
+  .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes pulse { to { opacity: .35; transform: translateY(-2px); } }
+  .composer-wrap { padding: 13px 24px 20px; }
+  .composer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 54px;
+    padding: 6px 8px 6px 15px;
+    border: 1px solid #ececf3;
+    border-radius: 16px;
+    box-shadow: 0 5px 18px #37335608;
   }
-
-  @media (max-width: 420px) {
-    .card { border-radius: 22px; }
-    .btn { width: 100%; }
+  .composer input { flex: 1; min-width: 0; height: 40px; padding: 0; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 13px; }
+  .composer input::placeholder { color: #a2a4b2; }
+  .send-button {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 13px;
+    color: #fff;
+    background: var(--purple);
+    cursor: pointer;
+    transition: .18s ease;
+  }
+  .send-button:hover { background: #6547d7; transform: translateY(-1px); }
+  .send-button:disabled { opacity: .45; cursor: default; transform: none; }
+  .send-button svg { width: 18px; height: 18px; }
+  .hint { margin-top: 9px; color: #b0b2bf; text-align: center; font-size: 10px; }
+  .profile-panel { padding: 28px 18px; border-left: 1px solid var(--line); background: #fdfdff; text-align: center; }
+  .profile-title { margin-bottom: 29px; text-align: left; }
+  .profile-title h3 { font-size: 14px; }
+  .profile-person { display: grid; justify-items: center; }
+  .profile-person h2 { margin-top: 14px; font-size: 15px; }
+  .profile-person p { margin-top: 5px; color: var(--muted); font-size: 11px; }
+  .profile-status { display: inline-flex; align-items: center; gap: 6px; margin-top: 13px; color: #696d7e; font-size: 10px; }
+  .profile-status .online-dot { position: static; width: 7px; height: 7px; border: 0; }
+  .profile-divider { height: 1px; margin: 23px 0; background: var(--line); }
+  .profile-section { text-align: left; }
+  .profile-section h3 { margin-bottom: 13px; color: #858899; font-size: 10px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
+  .profile-note { color: #666a7d; font-size: 12px; line-height: 1.6; }
+  .shared-file { display: flex; align-items: center; gap: 10px; padding: 10px 0; text-align: left; }
+  .file-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; color: var(--purple); background: var(--purple-light); font-size: 14px; }
+  .file-name { font-size: 11px; font-weight: 600; }
+  .file-size { margin-top: 4px; color: var(--muted); font-size: 9px; }
+  .profile-action { display: flex; align-items: center; gap: 9px; width: 100%; padding: 10px 5px; border: 0; color: #7b7e90; background: transparent; text-align: left; font-size: 11px; cursor: pointer; }
+  .profile-action:hover { color: var(--purple); }
+  .profile-action svg { width: 15px; height: 15px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; z-index: 3; padding: 11px 16px; border-radius: 12px; color: #fff; background: #28283b; box-shadow: 0 8px 30px #12122430; font-size: 12px; opacity: 0; pointer-events: none; transform: translate(-50%, 8px); transition: .2s ease; }
+  .toast.visible { opacity: 1; transform: translate(-50%, 0); }
+  @media (max-width: 1120px) {
+    .app { grid-template-columns: 68px 290px minmax(350px, 1fr); }
+    .profile-panel { display: none; }
+  }
+  @media (max-width: 760px) {
+    body { display: block; min-height: 100dvh; padding: 0; background: #fff; }
+    .app { position: relative; display: block; width: 100%; height: 100dvh; min-height: 0; border: 0; border-radius: 0; }
+    .rail { display: none; }
+    .chats-panel { height: 100%; border: 0; }
+    .panel-header { padding: 23px 20px 14px; }
+    .filters { padding-right: 20px; padding-left: 20px; }
+    .chat-list { padding-right: 12px; padding-left: 12px; }
+    .chat-row { padding: 13px 11px; }
+    .conversation { position: absolute; inset: 0; z-index: 2; display: none; height: 100%; }
+    .app.show-conversation .conversation { display: flex; }
+    .conversation-top { min-height: 72px; padding: 11px 13px; }
+    .conversation-top .avatar { width: 42px; height: 42px; border-radius: 14px; }
+    .back-button { display: grid !important; }
+    .message-area { padding: 22px 16px; }
+    .composer-wrap { padding: 10px 12px max(12px, env(safe-area-inset-bottom)); }
+    .message { max-width: 86%; }
+  }
+  @media (min-width: 761px) {
+    .back-button { display: none !important; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .bulb { animation: none; }
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   }
 </style>
 </head>
 <body>
-  <canvas id="snow" aria-hidden="true"></canvas>
-  <canvas id="fw" aria-hidden="true"></canvas>
-  <div class="garland" aria-hidden="true"></div>
+<main class="app" id="app">
+  <nav class="rail" aria-label="Основная навигация">
+    <div class="brand" aria-label="Ладно">л</div>
+    <button class="rail-button active" aria-label="Чаты" title="Чаты">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-7.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01" stroke-linecap="round" stroke-width="2.5"/></svg>
+    </button>
+    <button class="rail-button" id="contactsButton" aria-label="Контакты" title="Контакты">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14a5.5 5.5 0 0 1 3.5 5"/></svg>
+    </button>
+    <button class="rail-button" id="savedButton" aria-label="Сохранённое" title="Сохранённое">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4.5A2.5 2.5 0 0 1 8.5 2h7A2.5 2.5 0 0 1 18 4.5V22l-6-4-6 4V4.5Z"/></svg>
+    </button>
+    <div class="rail-spacer"></div>
+    <button class="rail-button" id="settingsButton" aria-label="Настройки" title="Настройки">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.1.9-1 1.8-1.4-.5a7.7 7.7 0 0 1-1.4.8l-.2 1.5h-2.1l-.4-1.4a7.6 7.6 0 0 1-1.6 0l-.4 1.4H10l-.2-1.5a7.7 7.7 0 0 1-1.4-.8l-1.4.5-1-1.8 1.1-.9A7.6 7.6 0 0 1 7 13.5l-1.3-.8.5-2 1.5.1a7.7 7.7 0 0 1 1-1.2L8.3 8l1.8-1 .9 1.2a7.6 7.6 0 0 1 1.6-.2l.6-1.4 2 .6-.1 1.5a7.7 7.7 0 0 1 1.2 1l1.5-.3.8 1.9-1.3.8a7.6 7.6 0 0 1 .1 1.6Z"/></svg>
+    </button>
+    <div class="avatar me" aria-label="Ваш профиль">А</div>
+  </nav>
 
-  <main class="card">
-    <p class="eyebrow" id="eyebrow">До Нового года осталось</p>
-
-    <div class="countdown" role="timer" aria-live="off">
-      <div class="unit"><div class="num" id="d">00</div><div class="lbl">дней</div></div>
-      <div class="unit"><div class="num" id="h">00</div><div class="lbl">часов</div></div>
-      <div class="unit"><div class="num" id="m">00</div><div class="lbl">минут</div></div>
-      <div class="unit"><div class="num" id="s">00</div><div class="lbl">секунд</div></div>
+  <aside class="chats-panel" aria-label="Ваши чаты">
+    <header class="panel-header">
+      <div class="heading-row">
+        <h1>Сообщения</h1>
+        <button class="icon-button new-chat" id="newChatButton" aria-label="Новый чат" title="Новый чат">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <label class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5" stroke-linecap="round"/></svg>
+        <input id="searchInput" type="search" placeholder="Поиск по чатам" autocomplete="off" aria-label="Поиск по чатам">
+      </label>
+    </header>
+    <div class="filters" role="group" aria-label="Фильтр чатов">
+      <button class="filter active" data-filter="all">Все</button>
+      <button class="filter" data-filter="unread">Непрочитанные</button>
+      <button class="filter" data-filter="groups">Группы</button>
     </div>
+    <div class="chat-list" id="chatList"></div>
+  </aside>
 
-    <h1>С Новым <span>2027</span> годом!</h1>
-    <p class="sub">Пусть новый год будет тёплым, светлым и щедрым на хорошие новости.</p>
-
-    <div class="actions">
-      <button class="btn primary" id="wishBtn">✨ Загадать желание</button>
-      <button class="btn ghost" id="snowBtn" aria-pressed="true">❄️ Снег вкл</button>
+  <section class="conversation" aria-label="Переписка">
+    <header class="conversation-top">
+      <div class="person-top">
+        <button class="icon-button back-button" id="backButton" aria-label="Назад к чатам">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="avatar" id="headerAvatar"></div>
+        <div class="person-info">
+          <h2 id="headerName"></h2>
+          <p id="headerStatus"></p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-button" id="callButton" aria-label="Позвонить" title="Позвонить">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7.2 3.5 10 7.8 8.2 10a14 14 0 0 0 5.8 5.8l2.2-1.8 4.3 2.8-.8 3.1a2 2 0 0 1-2.2 1.5C9.2 20.2 3.8 14.8 2.6 6.5A2 2 0 0 1 4.1 4.3l3.1-.8Z"/></svg>
+        </button>
+        <button class="icon-button" id="moreButton" aria-label="Ещё" title="Ещё">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="message-area" id="messageArea" aria-live="polite"></div>
+    <div class="composer-wrap">
+      <form class="composer" id="messageForm">
+        <input id="messageInput" maxlength="2000" placeholder="Написать сообщение..." autocomplete="off" aria-label="Текст сообщения">
+        <button class="send-button" id="sendButton" type="submit" aria-label="Отправить" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m21 3-7.2 18-3.7-7.1L3 10.2 21 3Z" stroke-linejoin="round"/><path d="M10.1 13.9 15 9" stroke-linecap="round"/></svg>
+        </button>
+      </form>
+      <p class="hint">Enter — отправить сообщение</p>
     </div>
+  </section>
 
-    <p class="wish" id="wishText">Нажмите «Загадать желание» — и салют взлетит в вашу честь.</p>
-  </main>
-
+  <aside class="profile-panel" aria-label="Информация о собеседнике">
+    <div class="profile-title"><h3>Информация</h3><button class="icon-button" id="profileMore" aria-label="Дополнительно">
+      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+    </button></div>
+    <div class="profile-person">
+      <div class="avatar large" id="profileAvatar"></div>
+      <h2 id="profileName"></h2>
+      <p id="profileHandle"></p>
+      <span class="profile-status"><span class="online-dot"></span><span id="profileStatus"></span></span>
+    </div>
+    <div class="profile-divider"></div>
+    <div class="profile-section">
+      <h3>О себе</h3>
+      <p class="profile-note" id="profileBio"></p>
+    </div>
+    <div class="profile-divider"></div>
+    <div class="profile-section">
+      <h3>Общие файлы</h3>
+      <div class="shared-file">
+        <div class="file-icon">▧</div>
+        <div><p class="file-name">Презентация.pdf</p><p class="file-size">2.4 МБ · 12 мая</p></div>
+      </div>
+      <div class="shared-file">
+        <div class="file-icon">▧</div>
+        <div><p class="file-name">Фото с прогулки.jpg</p><p class="file-size">1.8 МБ · 10 мая</p></div>
+      </div>
+    </div>
+    <div class="profile-divider"></div>
+    <button class="profile-action" id="muteButton">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+      <span>Отключить уведомления</span>
+    </button>
+    <button class="profile-action" id="clearButton">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>
+      <span>Очистить историю</span>
+    </button>
+  </aside>
+</main>
+<div class="toast" id="toast" role="status"></div>
 <script>
-(function () {
+(() => {
   "use strict";
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  /* ---------------- гирлянда ---------------- */
-  var COLORS = ["#ff5d73", "#ffd479", "#7cf0c4", "#7cc4ff", "#c88cff"];
-  var garland = document.querySelector(".garland");
-  var bulbCount = Math.min(18, Math.max(8, Math.round(window.innerWidth / 90)));
-  for (var i = 0; i < bulbCount; i++) {
-    var b = document.createElement("span");
-    b.className = "bulb";
-    b.style.setProperty("--c", COLORS[i % COLORS.length]);
-    b.style.animationDelay = (i * 0.19).toFixed(2) + "s";
-    garland.appendChild(b);
-  }
-
-  /* ---------------- обратный отсчёт ---------------- */
-  var target = new Date(2027, 0, 1, 0, 0, 0);
-  var el = {
-    d: document.getElementById("d"),
-    h: document.getElementById("h"),
-    m: document.getElementById("m"),
-    s: document.getElementById("s")
-  };
-  var eyebrow = document.getElementById("eyebrow");
-  var pad = function (n) { return String(n).padStart(2, "0"); };
-
-  function tick() {
-    var diff = target.getTime() - Date.now();
-    if (diff <= 0) {
-      el.d.textContent = el.h.textContent = el.m.textContent = el.s.textContent = "00";
-      eyebrow.textContent = "Новый год наступил — ура!";
-      return false;
-    }
-    var total = Math.floor(diff / 1000);
-    el.d.textContent = pad(Math.floor(total / 86400));
-    el.h.textContent = pad(Math.floor((total % 86400) / 3600));
-    el.m.textContent = pad(Math.floor((total % 3600) / 60));
-    el.s.textContent = pad(total % 60);
-    return true;
-  }
-  if (tick()) {
-    var timerId = setInterval(function () { if (!tick()) clearInterval(timerId); }, 1000);
-  }
-
-  /* ---------------- снег ---------------- */
-  var snowCanvas = document.getElementById("snow");
-  var sctx = snowCanvas.getContext("2d");
-  var W = 0, H = 0, flakes = [], snowOn = true;
-
-  function makeFlake(initial) {
-    var r = Math.random() * 2.4 + 0.8;
-    return {
-      x: Math.random() * W,
-      y: initial ? Math.random() * H : -12,
-      r: r,
-      vy: 0.35 + r * 0.45 + Math.random() * 0.5,
-      vx: (Math.random() - 0.5) * 0.35,
-      phase: Math.random() * Math.PI * 2,
-      speed: 0.008 + Math.random() * 0.018,
-      alpha: 0.35 + Math.random() * 0.65
-    };
-  }
-
-  function resizeSnow() {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth;
-    H = window.innerHeight;
-    snowCanvas.width = W * dpr;
-    snowCanvas.height = H * dpr;
-    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var count = Math.round(Math.min(240, (W * H) / 11000));
-    flakes = [];
-    for (var i = 0; i < count; i++) flakes.push(makeFlake(true));
-  }
-
-  function drawSnow() {
-    sctx.clearRect(0, 0, W, H);
-    if (snowOn) {
-      for (var i = 0; i < flakes.length; i++) {
-        var f = flakes[i];
-        f.phase += f.speed;
-        f.x += f.vx + Math.sin(f.phase) * 0.55;
-        f.y += f.vy;
-        if (f.y - f.r > H + 10 || f.x < -30 || f.x > W + 30) {
-          f = makeFlake(false);
-          f.x = Math.random() * W;
-          flakes[i] = f;
-        }
-        sctx.beginPath();
-        sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        sctx.fillStyle = "rgba(255,255,255," + f.alpha + ")";
-        sctx.fill();
-      }
-    }
-    requestAnimationFrame(drawSnow);
-  }
-
-  /* ---------------- салют ---------------- */
-  var fwCanvas = document.getElementById("fw");
-  var fctx = fwCanvas.getContext("2d");
-  var parts = [], fwW = 0, fwH = 0;
-
-  function resizeFw() {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    fwW = window.innerWidth;
-    fwH = window.innerHeight;
-    fwCanvas.width = fwW * dpr;
-    fwCanvas.height = fwH * dpr;
-    fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  function burst(x, y) {
-    if (reduceMotion) return;
-    var hue = Math.random() * 360;
-    var n = 70 + Math.random() * 50;
-    var power = 2.2 + Math.random() * 3.2;
-    for (var i = 0; i < n; i++) {
-      var a = Math.random() * Math.PI * 2;
-      var sp = Math.random() * power + 0.6;
-      parts.push({
-        x: x, y: y,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp,
-        life: 1,
-        hue: hue + (Math.random() * 50 - 25)
-      });
-    }
-    if (parts.length > 4000) parts.splice(0, parts.length - 4000);
-  }
-
-  function drawFw() {
-    fctx.globalCompositeOperation = "destination-out";
-    fctx.fillStyle = "rgba(0,0,0,0.16)";
-    fctx.fillRect(0, 0, fwW, fwH);
-    fctx.globalCompositeOperation = "lighter";
-    for (var i = parts.length - 1; i >= 0; i--) {
-      var p = parts[i];
-      p.vx *= 0.985;
-      p.vy = p.vy * 0.985 + 0.035;
-      p.x += p.vx;
-      p.y += p.vy;
-      p.life -= 0.012;
-      if (p.life <= 0) { parts.splice(i, 1); continue; }
-      fctx.beginPath();
-      fctx.fillStyle = "hsla(" + p.hue + ",100%," + (55 + p.life * 25) + "%," + p.life + ")";
-      fctx.arc(p.x, p.y, 1.7, 0, Math.PI * 2);
-      fctx.fill();
-    }
-    requestAnimationFrame(drawFw);
-  }
-
-  /* ---------------- предсказания ---------------- */
-  var WISHES = [
-    "Пусть в 2027-м будет больше поводов смеяться, чем вздыхать.",
-    "Чтобы желания сбывались быстрее, чем вы успевали их загадывать.",
-    "Пусть близкие будут рядом, а планы — осуществимыми.",
-    "Тёплых встреч, лёгких дорог и неожиданно приятных новостей.",
-    "Пусть всё, что загадано в эту минуту, найдёт дорогу к вам.",
-    "Мира, уюта и людей, рядом с которыми легко быть собой.",
-    "Пусть год принесёт хотя бы одну историю, которую захочется пересказывать.",
-    "Здоровья, ясности и немного волшебства на каждый день."
+  const seed = [
+    { id: "masha", name: "Маша Иванова", handle: "@masha", initials: "МИ", color: "#ef9b82", online: true, bio: "Люблю кофе, долгие прогулки и внезапные поездки. Всегда на связи ☀️", time: "14:32", unread: 2, messages: [
+      { text: "Привет! Ты уже посмотрел фотографии с выходных?", mine: false, time: "14:20" },
+      { text: "Привет :) Да, очень классные! Особенно те, что у озера", mine: true, time: "14:24" },
+      { text: "Я тоже их обожаю. Надо повторить, пока тепло!", mine: false, time: "14:27" },
+      { text: "Согласен! Может, в следующие выходные?", mine: true, time: "14:29" },
+      { text: "Давай! Я как раз нашла новое место 🌿", mine: false, time: "14:32" }
+    ]},
+    { id: "team", name: "Дизайн-команда", handle: "12 участников", initials: "ДК", color: "#75b5a0", online: true, group: true, bio: "Делаем красивые и полезные продукты ✨", time: "13:58", unread: 5, messages: [
+      { text: "Макеты главного экрана уже в Figma, гляньте, пожалуйста", mine: false, time: "13:51" },
+      { text: "Посмотрел — очень чисто получилось. Хорошая работа!", mine: true, time: "13:55" },
+      { text: "Спасибо! Сегодня ещё покажу мобильную версию", mine: false, time: "13:58" }
+    ]},
+    { id: "artem", name: "Артём", handle: "@artem_k", initials: "А", color: "#8294df", online: true, bio: "Разработчик. Люблю музыку и хороший код.", time: "12:41", unread: 0, messages: [
+      { text: "Скинь ссылку на тот плейлист, пожалуйста", mine: false, time: "12:34" },
+      { text: "Конечно! Вот он, там уже больше 100 треков 🎧", mine: true, time: "12:41" }
+    ]},
+    { id: "mom", name: "Мама ❤️", handle: "@mom", initials: "М", color: "#dc8fb1", online: false, bio: "Самый тёплый человек на свете.", time: "Вчера", unread: 0, messages: [
+      { text: "Не забудь взять шарф, вечером обещают холодно", mine: false, time: "Вчера" },
+      { text: "Хорошо, мам ❤️", mine: true, time: "Вчера" }
+    ]},
+    { id: "weekend", name: "Планы на выходные", handle: "4 участника", initials: "ПВ", color: "#d8a85f", online: true, group: true, bio: "Собираемся и придумываем приключения.", time: "Вт", unread: 0, messages: [
+      { text: "В субботу встречаемся в 11 у входа?", mine: false, time: "Вт" },
+      { text: "Я буду! 🙌", mine: true, time: "Вт" }
+    ]},
+    { id: "lena", name: "Лена Смирнова", handle: "@lenas", initials: "ЛС", color: "#bf8cc7", online: false, bio: "Иллюстратор. Рисую маленькие радости.", time: "Пн", unread: 0, messages: [
+      { text: "Спасибо за вчерашний вечер, было чудесно ✨", mine: false, time: "Пн" },
+      { text: "И тебе спасибо! Давай повторим", mine: true, time: "Пн" }
+    ]}
   ];
-  var wishText = document.getElementById("wishText");
-  var lastWish = -1;
-
-  function showWish() {
-    var idx;
-    do { idx = Math.floor(Math.random() * WISHES.length); }
-    while (idx === lastWish && WISHES.length > 1);
-    lastWish = idx;
-    wishText.style.opacity = 0;
-    setTimeout(function () {
-      wishText.textContent = WISHES[idx];
-      wishText.style.opacity = 1;
-    }, 160);
+  const storageKey = "ladno-messenger-v1";
+  let chats = seed;
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.every(chat => chat && typeof chat.id === "string" && Array.isArray(chat.messages))) chats = parsed;
+    }
+  } catch (error) {
+    console.warn("Не удалось загрузить сохранённые чаты.", error);
   }
-
-  /* ---------------- кнопки и клики ---------------- */
-  document.getElementById("wishBtn").addEventListener("click", function () {
-    showWish();
-    var cx = window.innerWidth / 2;
-    var cy = window.innerHeight * 0.38;
-    burst(cx, cy);
-    setTimeout(function () { burst(cx - window.innerWidth * 0.22, cy + 60); }, 220);
-    setTimeout(function () { burst(cx + window.innerWidth * 0.24, cy + 30); }, 430);
-  });
-
-  var snowBtn = document.getElementById("snowBtn");
-  snowBtn.addEventListener("click", function () {
-    snowOn = !snowOn;
-    snowBtn.textContent = snowOn ? "❄️ Снег вкл" : "❄️ Снег выкл";
-    snowBtn.setAttribute("aria-pressed", String(snowOn));
-  });
-
-  document.addEventListener("pointerdown", function (e) {
-    if (e.target.closest("button")) return;
-    burst(e.clientX, e.clientY);
-  });
-
-  /* ---------------- запуск ---------------- */
-  function resizeAll() { resizeSnow(); resizeFw(); }
-  window.addEventListener("resize", resizeAll);
-  resizeAll();
-  drawSnow();
-  drawFw();
-
-  if (!reduceMotion) {
-    setTimeout(function () { burst(window.innerWidth * 0.30, window.innerHeight * 0.30); }, 700);
-    setTimeout(function () { burst(window.innerWidth * 0.70, window.innerHeight * 0.26); }, 1200);
+  let activeId = chats.some(chat => chat.id === "masha") ? "masha" : chats[0]?.id;
+  let activeFilter = "all";
+  const app = document.getElementById("app");
+  const chatList = document.getElementById("chatList");
+  const messageArea = document.getElementById("messageArea");
+  const messageInput = document.getElementById("messageInput");
+  const sendButton = document.getElementById("sendButton");
+  const searchInput = document.getElementById("searchInput");
+  const toast = document.getElementById("toast");
+  let toastTimer;
+  const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+  const nowTime = () => new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit" }).format(new Date());
+  function persist() {
+    try { localStorage.setItem(storageKey, JSON.stringify(chats)); }
+    catch (error) { console.warn("Не удалось сохранить чаты.", error); showToast("Не удалось сохранить изменения"); }
   }
+  function showToast(text) {
+    toast.textContent = text;
+    toast.classList.add("visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("visible"), 2200);
+  }
+  function activeChat() { return chats.find(chat => chat.id === activeId); }
+  function latest(chat) { return chat.messages[chat.messages.length - 1]; }
+  function chatPreview(chat) {
+    const message = latest(chat);
+    if (!message) return "Начните переписку";
+    return (message.mine ? "Вы: " : "") + message.text;
+  }
+  function renderChats() {
+    const query = searchInput.value.trim().toLocaleLowerCase("ru");
+    const visible = chats.filter(chat => {
+      const matchesQuery = (chat.name + " " + chatPreview(chat)).toLocaleLowerCase("ru").includes(query);
+      const matchesFilter = activeFilter === "all" || (activeFilter === "unread" ? chat.unread > 0 : Boolean(chat.group));
+      return matchesQuery && matchesFilter;
+    });
+    chatList.innerHTML = visible.length ? visible.map(chat => `
+      <button class="chat-row${chat.id === activeId ? " selected" : ""}" data-chat-id="${escapeHtml(chat.id)}" aria-label="Открыть чат: ${escapeHtml(chat.name)}">
+        <span class="avatar small" style="--avatar:${escapeHtml(chat.color)}">${escapeHtml(chat.initials)}${chat.online ? '<i class="online-dot"></i>' : ""}</span>
+        <span class="chat-copy">
+          <span class="chat-meta"><span class="chat-name">${escapeHtml(chat.name)}</span><span class="chat-time">${escapeHtml(chat.time || "")}</span></span>
+          <span class="chat-meta"><span class="chat-preview">${escapeHtml(chatPreview(chat))}</span>${chat.unread ? `<span class="unread">${chat.unread}</span>` : ""}</span>
+        </span>
+      </button>`).join("") : '<p class="empty-list">Ничего не найдено</p>';
+  }
+  function renderMessages() {
+    const chat = activeChat();
+    if (!chat) {
+      messageArea.innerHTML = '<p class="empty-list">Создайте новый чат, чтобы начать общение.</p>';
+      return;
+    }
+    const messages = chat.messages.map(message => `
+      <article class="message${message.mine ? " mine" : ""}">
+        <div class="bubble">${escapeHtml(message.text).replace(/\n/g, "<br>")}</div>
+        <time class="message-time">${escapeHtml(message.time || "")}${message.mine ? " · ✓✓" : ""}</time>
+      </article>`).join("");
+    messageArea.innerHTML = `<div class="day-divider">Сегодня</div>${messages}${messages ? "" : '<p class="empty-list">Напишите первое сообщение 👋</p>'}`;
+    messageArea.scrollTop = messageArea.scrollHeight;
+  }
+  function renderProfile(chat) {
+    if (!chat) return;
+    const headerAvatar = document.getElementById("headerAvatar");
+    [headerAvatar, document.getElementById("profileAvatar")].forEach(avatar => {
+      avatar.style.setProperty("--avatar", chat.color || "#9276ff");
+      avatar.textContent = chat.initials || chat.name.slice(0, 1);
+    });
+    if (chat.online) {
+      headerAvatar.insertAdjacentHTML("beforeend", '<i class="online-dot"></i>');
+    }
+    document.getElementById("headerName").textContent = chat.name;
+    document.getElementById("headerStatus").textContent = chat.group ? (chat.handle || "Группа") : (chat.online ? "в сети" : "был(а) недавно");
+    document.getElementById("profileName").textContent = chat.name;
+    document.getElementById("profileHandle").textContent = chat.handle || "";
+    document.getElementById("profileStatus").textContent = chat.online ? "В сети" : "Был(а) недавно";
+    document.getElementById("profileBio").textContent = chat.bio || "Пока ничего не рассказал(а) о себе.";
+  }
+  function render() {
+    renderChats();
+    renderMessages();
+    renderProfile(activeChat());
+    sendButton.disabled = !messageInput.value.trim() || !activeChat();
+  }
+  function openChat(id) {
+    activeId = id;
+    const chat = activeChat();
+    if (chat) { chat.unread = 0; persist(); }
+    app.classList.add("show-conversation");
+    render();
+  }
+  chatList.addEventListener("click", event => {
+    const row = event.target.closest("[data-chat-id]");
+    if (row) openChat(row.dataset.chatId);
+  });
+  document.querySelectorAll(".filter").forEach(button => button.addEventListener("click", () => {
+    activeFilter = button.dataset.filter;
+    document.querySelectorAll(".filter").forEach(item => item.classList.toggle("active", item === button));
+    renderChats();
+  }));
+  searchInput.addEventListener("input", renderChats);
+  document.getElementById("backButton").addEventListener("click", () => app.classList.remove("show-conversation"));
+  messageInput.addEventListener("input", () => { sendButton.disabled = !messageInput.value.trim(); });
+  document.getElementById("messageForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const text = messageInput.value.trim();
+    const chat = activeChat();
+    if (!text || !chat) return;
+    const time = nowTime();
+    chat.messages.push({ text, mine: true, time });
+    chat.time = time;
+    chats = [chat, ...chats.filter(item => item.id !== chat.id)];
+    messageInput.value = "";
+    persist();
+    render();
+    messageInput.focus();
+  });
+  document.getElementById("newChatButton").addEventListener("click", () => {
+    const name = window.prompt("Как зовут вашего собеседника?");
+    if (name === null) return;
+    const cleanName = name.trim();
+    if (!cleanName) { showToast("Введите имя собеседника"); return; }
+    const id = "chat-" + Date.now().toString(36);
+    const colors = ["#9b86e8", "#72b7a3", "#e79a7f", "#7798d2", "#c484b2"];
+    const chat = { id, name: cleanName.slice(0, 50), handle: "@new_friend", initials: cleanName.slice(0, 2).toLocaleUpperCase("ru"), color: colors[chats.length % colors.length], online: false, bio: "Новый собеседник", time: nowTime(), unread: 0, messages: [] };
+    chats.unshift(chat);
+    activeId = id;
+    persist();
+    app.classList.add("show-conversation");
+    render();
+    messageInput.focus();
+  });
+  document.getElementById("muteButton").addEventListener("click", () => showToast("Уведомления отключены"));
+  document.getElementById("clearButton").addEventListener("click", () => {
+    const chat = activeChat();
+    if (!chat || !window.confirm(`Очистить историю чата «${chat.name}»?`)) return;
+    chat.messages = [];
+    chat.unread = 0;
+    persist();
+    render();
+    showToast("История переписки очищена");
+  });
+  document.getElementById("callButton").addEventListener("click", () => showToast("Звонки скоро появятся"));
+  document.getElementById("moreButton").addEventListener("click", () => showToast("Дополнительные действия скоро появятся"));
+  document.getElementById("profileMore").addEventListener("click", () => showToast("Настройки профиля скоро появятся"));
+  document.getElementById("contactsButton").addEventListener("click", () => showToast("Ваши контакты всегда под рукой в списке чатов"));
+  document.getElementById("savedButton").addEventListener("click", () => showToast("Сохранённые сообщения скоро появятся"));
+  document.getElementById("settingsButton").addEventListener("click", () => showToast("Настройки скоро появятся"));
+  render();
 })();
 </script>
 </body>
